@@ -146,7 +146,7 @@ stop_pcap() {
 }
 
 # --- run -----------------------------------------------------------------------
-[[ -f $CSV ]] || echo 'scenario,profile,pass,duration_s,bytes,retransmits,md5_ok' > "$CSV"
+[[ -f $CSV ]] || echo 'scenario,profile,pass,duration_ms,bytes,retransmits,md5_ok' > "$CSV"
 
 for ((i = 1; i <= REPEAT; i++)); do
   for s in $([[ $SCENARIO == all ]] && echo S1 S2 S3 S4 S5 || echo "$SCENARIO"); do
