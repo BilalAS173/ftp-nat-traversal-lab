@@ -23,6 +23,8 @@ SERVER_IP_PLAIN=10.0.2.2
 RESULTS_DIR=results
 PCAPS_DIR=pcaps
 TEST_FILE_SIZE=1M
+LAB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+FTP_ROOT="$LAB_ROOT/ftproot"   # Ruling: /srv/ftp not writable rootless; repo-local instead
 
 FTP_DATA_FWD_PORT=2020        # S4 port-forward: ROUTER_WAN:2020 -> CLIENT:2020
 
@@ -61,7 +63,7 @@ check_deps() {
 }
 
 ensure_dirs() {
-  mkdir -p "$RESULTS_DIR" "$PCAPS_DIR" /srv/ftp/lab
+  mkdir -p "$RESULTS_DIR" "$PCAPS_DIR" "$FTP_ROOT"
 }
 
 # ---- Topology lifecycle ------------------------------------------------------
