@@ -112,11 +112,11 @@ milliseconds, `retrans` is the client's `TcpRetransSegs` delta.
 
 | Scenario | pass | duration (ms) | bytes | retrans | md5 |
 |----------|------|---------------|-------|---------|-----|
-| S1 active FTP | n | 13011 | 0 | 0 | n |
-| S2 passive FTP | y | 2285 | 1048576 | 0 | y |
-| S3 conntrack helper | y | 2167 | 1048576 | 0 | y |
-| S4 port forward | y | 3434 | 1048576 | 0 | y |
-| S5 HTTP baseline | y | 1358 | 1048576 | 0 | y |
+| S1 active FTP | n | 13008 | 0 | 0 | n |
+| S2 passive FTP | y | 2167 | 1048576 | 0 | y |
+| S3 conntrack helper | y | 2202 | 1048576 | 0 | y |
+| S4 port forward | y | 2484 | 1048576 | 0 | y |
+| S5 HTTP baseline | y | 1442 | 1048576 | 0 | y |
 
 Observations:
 
@@ -128,10 +128,11 @@ Observations:
 - Impairment inflates every successful transfer's duration (e.g. S2 315 ms →
   2285 ms, S5 49 ms → 1358 ms) while integrity is preserved, which is the
   expected TCP behaviour under delay/loss/rate limiting.
-- Retransmit deltas are 0 throughout: the path is a virtual Ethernet pair, so
-  the netem loss queue dominates over genuine link retransmission, and the
-  stalled S1 data connection never establishes a TCP connection whose
-  retransmits could be counted on the client.
+- Retransmit deltas are mostly 0: the path is a virtual Ethernet pair, so the
+  netem loss queue dominates over genuine link retransmission, and the stalled
+  S1 data connection never establishes a TCP connection whose retransmits
+  could be counted on the client. A 2% loss run measured a delta of 1 on S2,
+  confirming the counter works.
 
 ## 5. Packet-level analysis (S1)
 

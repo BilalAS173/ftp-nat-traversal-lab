@@ -79,7 +79,7 @@ in the CSV and output.
 `bin/run.sh` appends one row per run to `results/results.csv`:
 
 ```
-scenario,profile,pass,duration_ms,bytes,retransmits,md5_ok
+scenario,profile,pass,duration_ms,bytes,retransmits,md5_ok,error
 ```
 
 - `duration_ms` — wall-clock transfer time in milliseconds (including the
@@ -88,6 +88,8 @@ scenario,profile,pass,duration_ms,bytes,retransmits,md5_ok
 - `retransmits` — delta of the client namespace's `TcpRetransSegs` (`nstat`)
   across the transfer.
 - `pass` — exit code 0 **and** md5 match.
+- `error` — last non-empty stderr line of the client (empty on success); S1
+  records `TimeoutError: timed out`.
 
 Add `--pcap` to record the router's traffic to `pcaps/<scenario>.pcap`; add
 `--repeat N` to run each scenario N times.

@@ -3,7 +3,7 @@
 # Usage: impair.sh clear
 #        impair.sh <delay_ms> <loss_pct> <rate>      e.g.: impair.sh 50 2 10mbit
 # netem and tbf stack: tbf is root qdisc (handle 1:), netem is its child (30:).
-source "$(dirname "$0")/lib.sh"
+source "${BASH_SOURCE[0]%/*}/lib.sh"
 maybe_reexec_privileged "$0" "$@"
 require_root
 check_deps

@@ -35,4 +35,13 @@ pre_clean && ok "pre_clean run 2 (idempotent)" || bad "pre_clean run 2 (idempote
 declare -F cleanup >/dev/null && ok "cleanup alias exists" || bad "cleanup alias exists"
 declare -F maybe_reexec_privileged >/dev/null && ok "maybe_reexec_privileged exists" || bad "maybe_reexec_privileged exists"
 
+# T6: read_nstat returns the metric value (nstat -z prints a comment line first)
+[[ $(read_nstat TcpRetransSegs) =~ ^[0-9]+$ ]] \
+  && ok "read_nstat numeric" || bad "read_nstat numeric"
+
+# T7: missing-binary invocation prints ONE combined error, not a cascade
+out=$(env PATH=/nonexistent /usr/bin/bash bin/run.sh --scenario S5 2>&1); rc=$?
+[[ $rc -eq 1 && $out == *"missing required binaries"* && $out != *"command not found"* ]] \
+  && ok "stripped PATH: one combined error" || bad "stripped PATH: one combined error (rc=$rc out=$out)"
+
 echo "----"; echo "pass=$PASS fail=$FAIL"; [[ $FAIL -eq 0 ]]

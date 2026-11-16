@@ -4,7 +4,7 @@
 #
 # Usage: run.sh --scenario S1|S2|S3|S4|S5|all [--delay ms] [--loss pct]
 #               [--rate mbit|0] [--pcap] [--repeat N]
-source "$(dirname "$0")/lib.sh"
+source "${BASH_SOURCE[0]%/*}/lib.sh"
 maybe_reexec_privileged "$0" "$@"
 require_root
 check_deps
@@ -43,11 +43,12 @@ else
   bash "$(dirname "$0")/impair.sh" clear >/dev/null
 fi
 
-trap 'bash "$(dirname "$0")/impair.sh" clear >/dev/null 2>&1 || true; trap cleanup EXIT; cleanup' EXIT
+trap 'rm -f "$ERRFILE" 2>/dev/null || true; bash "$(dirname "$0")/impair.sh" clear >/dev/null 2>&1 || true; trap cleanup EXIT; cleanup' EXIT
 
 # --- measurement ---------------------------------------------------------------
 # DLFILE: where the running scenario command must place the downloaded file.
 DLFILE=$(mktemp -u /tmp/labdl.XXXXXX)
+ERRFILE=$(mktemp)
 
 # run_measure <scenario> -- <client-ns cmd...>   (passed as an array — paths
 # in this repo may contain spaces)
@@ -57,20 +58,24 @@ run_measure() {
   [[ $1 == -- ]] && shift
   local rc=0 retrans0 retrans1 dur t0
 
-  retrans0=$(ip netns exec "$NETNS_CLIENT" nstat -z TcpRetransSegs 2>/dev/null | awk 'NR>2{print $2}')
+  retrans0=$(read_nstat "$NETNS_CLIENT" TcpRetransSegs)
   t0=$(date +%s%N)
-  ip netns exec "$NETNS_CLIENT" "$@" >/dev/null 2>&1 || rc=$?
+  : > "$ERRFILE"
+  ip netns exec "$NETNS_CLIENT" "$@" >/dev/null 2>"$ERRFILE" || rc=$?
   dur=$(( ( $(date +%s%N) - t0 ) / 1000000 ))
-  retrans1=$(ip netns exec "$NETNS_CLIENT" nstat -z TcpRetransSegs 2>/dev/null | awk 'NR>2{print $2}')
+  retrans1=$(read_nstat "$NETNS_CLIENT" TcpRetransSegs)
 
-  local retrans=$(( ${retrans1:-0} - ${retrans0:-0} )) bytes=0 md5ok=n pass=n
+  local retrans=$(( ${retrans1:-0} - ${retrans0:-0} )) bytes=0 md5ok=n pass=n err=""
   [[ -f $DLFILE ]] && bytes=$(stat -c %s "$DLFILE")
   [[ -f $DLFILE && $(md5sum "$DLFILE" | awk '{print $1}') == "$EXPECT_MD5" ]] && md5ok=y
   [[ $rc -eq 0 && $md5ok == y ]] && pass=y
+  if [[ -s $ERRFILE ]]; then
+    err=$(grep -v '^[[:space:]]*$' "$ERRFILE" | tail -n1 | tr '\n' ' ' | tr ',' ';' | cut -c1-200)
+  fi
 
-  printf '%s,%s,%s,%s,%s,%s,%s\n' "$scen" "$PROFILE" "$pass" "$dur" "$bytes" "$retrans" "$md5ok" >> "$CSV"
-  echo "$scen [$PROFILE]: pass=$pass rc=$rc dur=${dur}ms bytes=$bytes retrans=$retrans md5_ok=$md5ok"
-  rm -f "$DLFILE"
+  printf '%s,%s,%s,%s,%s,%s,%s,%s\n' "$scen" "$PROFILE" "$pass" "$dur" "$bytes" "$retrans" "$md5ok" "$err" >> "$CSV"
+  echo "$scen [$PROFILE]: pass=$pass rc=$rc dur=${dur}ms bytes=$bytes retrans=$retrans md5_ok=$md5ok error=$err"
+  rm -f "$DLFILE" "$ERRFILE"
 }
 
 # --- scenarios -----------------------------------------------------------------
@@ -146,7 +151,7 @@ stop_pcap() {
 }
 
 # --- run -----------------------------------------------------------------------
-[[ -f $CSV ]] || echo 'scenario,profile,pass,duration_ms,bytes,retransmits,md5_ok' > "$CSV"
+[[ -f $CSV ]] || echo 'scenario,profile,pass,duration_ms,bytes,retransmits,md5_ok,error' > "$CSV"
 
 for ((i = 1; i <= REPEAT; i++)); do
   for s in $([[ $SCENARIO == all ]] && echo S1 S2 S3 S4 S5 || echo "$SCENARIO"); do
