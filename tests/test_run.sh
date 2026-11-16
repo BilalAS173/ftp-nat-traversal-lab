@@ -9,7 +9,7 @@ CSV=results/results.csv
 rm -f "$CSV"
 
 bash bin/run.sh --scenario all >/dev/null 2>&1 && ok "run.sh all exits 0" || bad "run.sh all exits 0"
-head -1 "$CSV" | grep -q 'scenario,profile,pass,duration_s,bytes,retransmits,md5_ok' \
+head -1 "$CSV" | grep -q 'scenario,profile,pass,duration_ms,bytes,retransmits,md5_ok' \
   && ok "CSV header correct" || bad "CSV header correct"
 awk -F, 'NR>1 && $1=="S2" && $3=="y" && $7=="y"' "$CSV" | grep -q . && ok "S2 pass=y md5_ok=y" || bad "S2 pass=y md5_ok=y"
 awk -F, 'NR>1 && $1=="S5" && $3=="y" && $7=="y"' "$CSV" | grep -q . && ok "S5 pass=y md5_ok=y" || bad "S5 pass=y md5_ok=y"
