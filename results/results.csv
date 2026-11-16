@@ -1,0 +1,7 @@
+scenario,profile,pass,duration_s,bytes,retransmits,md5_ok
+S1,d0-l0-roff,stub,0,0,0,n
+S2,d0-l0-roff,y,278,1048576,0,y
+S3,d0-l0-roff,stub,0,0,0,n
+S4,d0-l0-roff,stub,0,0,0,n
+S5,d0-l0-roff,y,42,1048576,0,y
+S2,d50-l2-r10mbit,y,2513,1048576,0,y
