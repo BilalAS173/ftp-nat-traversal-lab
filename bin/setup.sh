@@ -46,4 +46,16 @@ ip netns exec "$NETNS_ROUTER" sysctl -qw net.ipv4.ip_forward=1
 ip netns exec "$NETNS_ROUTER" iptables -t nat -A POSTROUTING \
   -s "$CLIENT_IP_PLAIN"/24 -o sr0 -j MASQUERADE
 
-echo "topology: up (client=$CLIENT_IP_PLAIN router=$ROUTER_LAN_IP_PLAIN/$ROUTER_WAN_IP_PLAIN server=$SERVER_IP_PLAIN)"
+# --- services in the server ns -------------------------------------------------
+# Stage a random test file; it is both the FTP and HTTP transfer payload.
+dd if=/dev/urandom of="$FTP_ROOT/putfile.bin" bs=1M count=1 status=none
+
+ip netns exec "$NETNS_SERVER" sh -c \
+  "exec python3 '$LAB_ROOT/bin/ftpserver.py' --host $SERVER_IP_PLAIN --port 21 --root '$FTP_ROOT'" \
+  >/dev/null 2>&1 &
+ip netns exec "$NETNS_SERVER" sh -c \
+  "cd '$FTP_ROOT' && exec python3 -m http.server 8000 --bind $SERVER_IP_PLAIN" \
+  >/dev/null 2>&1 &
+sleep 0.5   # let listeners come up
+
+echo "services: ftp=10.0.2.2:21 http=10.0.2.2:8000 file=putfile.bin"
