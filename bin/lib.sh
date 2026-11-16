@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # lib.sh — shared helpers for the FTP NAT traversal lab.
-# Source from other bin/ scripts:  source "$(dirname "$0")/lib.sh"
+# Source from other bin/ scripts:  source "${BASH_SOURCE[0]%/*}/lib.sh"
 # shellcheck shell=bash
 
 set -euo pipefail
@@ -23,7 +23,7 @@ SERVER_IP_PLAIN=10.0.2.2
 RESULTS_DIR=results
 PCAPS_DIR=pcaps
 TEST_FILE_SIZE=1M
-LAB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LAB_ROOT="$(cd "${BASH_SOURCE[0]%/*}/.." && pwd)"
 FTP_ROOT="$LAB_ROOT/ftproot"   # Ruling: /srv/ftp not writable rootless; repo-local instead
 
 FTP_DATA_FWD_PORT=2020        # S4 port-forward: ROUTER_WAN:2020 -> CLIENT:2020
@@ -64,6 +64,18 @@ check_deps() {
 
 ensure_dirs() {
   mkdir -p "$RESULTS_DIR" "$PCAPS_DIR" "$FTP_ROOT"
+}
+
+# read_nstat [netns] metric — print the current value of an nstat counter.
+# `nstat -z` prints a "#kernel" comment line first, so skip line 1 (not 2).
+read_nstat() {
+  local ns=${1:-} metric=${2:-}
+  [[ -n $metric ]] || { metric=$ns; ns=; }
+  if [[ -n $ns ]]; then
+    ip netns exec "$ns" nstat -z "$metric" | awk 'NR>1{print $2}'
+  else
+    nstat -z "$metric" | awk 'NR>1{print $2}'
+  fi
 }
 
 # ---- Topology lifecycle ------------------------------------------------------

@@ -1,12 +1,13 @@
-scenario,profile,pass,duration_ms,bytes,retransmits,md5_ok
-S1,d0-l0-roff,n,12307,0,0,n
-S2,d0-l0-roff,y,315,1048576,0,y
-S3,d0-l0-roff,y,322,1048576,0,y
-S4,d0-l0-roff,y,318,1048576,0,y
-S5,d0-l0-roff,y,49,1048576,0,y
-S1,d50-l1-r10mbit,n,13011,0,0,n
-S2,d50-l1-r10mbit,y,2285,1048576,0,y
-S3,d50-l1-r10mbit,y,2167,1048576,0,y
-S4,d50-l1-r10mbit,y,3434,1048576,0,y
-S5,d50-l1-r10mbit,y,1358,1048576,0,y
-S1,d0-l0-roff,n,12307,0,0,n
+scenario,profile,pass,duration_ms,bytes,retransmits,md5_ok,error
+S1,d0-l0-roff,n,12301,0,0,n,TimeoutError: timed out 
+S2,d0-l0-roff,y,310,1048576,0,y,
+S3,d0-l0-roff,y,321,1048576,0,y,
+S4,d0-l0-roff,y,311,1048576,0,y,
+S5,d0-l0-roff,y,50,1048576,0,y,
+S1,d0-l0-roff,n,12322,0,0,n,TimeoutError: timed out 
+S2,d50-l2-r10mbit,y,3440,1048576,1,y,
+S1,d50-l1-r10mbit,n,13008,0,0,n,TimeoutError: timed out 
+S2,d50-l1-r10mbit,y,2167,1048576,0,y,
+S3,d50-l1-r10mbit,y,2202,1048576,0,y,
+S4,d50-l1-r10mbit,y,2484,1048576,0,y,
+S5,d50-l1-r10mbit,y,1442,1048576,0,y,

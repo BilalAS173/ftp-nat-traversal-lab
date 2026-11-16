@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # setup.sh — build the 3-namespace NAT topology (and services in Task 3).
-source "$(dirname "$0")/lib.sh"
+source "${BASH_SOURCE[0]%/*}/lib.sh"
 maybe_reexec_privileged "$0" "$@"
 require_root
 check_deps
