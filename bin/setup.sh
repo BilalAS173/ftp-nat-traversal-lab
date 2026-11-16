@@ -46,6 +46,16 @@ ip netns exec "$NETNS_ROUTER" sysctl -qw net.ipv4.ip_forward=1
 ip netns exec "$NETNS_ROUTER" iptables -t nat -A POSTROUTING \
   -s "$CLIENT_IP_PLAIN"/24 -o sr0 -j MASQUERADE
 
+# Emulate real NAT isolation: a fresh server->client connection must not work
+# (no route to private space), while replies to MASQUERADE'd conns (which
+# appear in FORWARD as ESTABLISHED after conntrack DNAT) must. The static
+# port-forward port stays open — that is what S4 (port-forwarding) relies on.
+ip netns exec "$NETNS_ROUTER" iptables -A FORWARD -i sr0 -d "$CLIENT_IP_PLAIN"/24 \
+  -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+ip netns exec "$NETNS_ROUTER" iptables -A FORWARD -i sr0 -d "$CLIENT_IP_PLAIN"/24 \
+  -p tcp --dport "$FTP_DATA_FWD_PORT" -j ACCEPT
+ip netns exec "$NETNS_ROUTER" iptables -A FORWARD -i sr0 -d "$CLIENT_IP_PLAIN"/24 -j DROP
+
 # --- services in the server ns -------------------------------------------------
 # Stage a random test file; it is both the FTP and HTTP transfer payload.
 dd if=/dev/urandom of="$FTP_ROOT/putfile.bin" bs=1M count=1 status=none

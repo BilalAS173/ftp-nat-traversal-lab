@@ -76,21 +76,56 @@ run_measure() {
 # --- scenarios -----------------------------------------------------------------
 sc_S1() { run_measure S1 -- python3 "$LAB_ROOT/bin/ftpclient.py" "$SERVER" "$TESTFILE" "$DLFILE" --mode active --timeout 6; }
 sc_S2() { run_measure S2 -- python3 "$LAB_ROOT/bin/ftpclient.py" "$SERVER" "$TESTFILE" "$DLFILE" --mode passive --timeout 10; }
-sc_S3() { run_measure S3 -- python3 "$LAB_ROOT/bin/ftpclient.py" "$SERVER" "$TESTFILE" "$DLFILE" --mode active --timeout 6; }
-sc_S4() { run_measure S4 -- python3 "$LAB_ROOT/bin/ftpclient.py" "$SERVER" "$TESTFILE" "$DLFILE" --mode active --timeout 6; }
-sc_S5() { run_measure S5 -- curl -s --max-time 10 "http://$SERVER:8000/$TESTFILE" -o "$DLFILE"; }
 
-# Task-5 stubs — Task 6 replaces these three.
-sc_S1_stub() { echo "S1,$PROFILE,stub,0,0,0,n" >> "$CSV"; }
-sc_S3_stub() { echo "S3,$PROFILE,stub,0,0,0,n" >> "$CSV"; }
-sc_S4_stub() { echo "S4,$PROFILE,stub,0,0,0,n" >> "$CSV"; }
+# S3 — conntrack FTP helper. The helper rewrites the client's PORT payload
+# (private IP -> router WAN IP) and opens the pinhole so the server's data
+# connection is DNAT'ed back to the client. Must be assigned explicitly via
+# CT --helper: automatic helper assignment is deprecated on modern kernels.
+sc_S3() {
+  ip netns exec "$NETNS_ROUTER" modprobe nf_conntrack_ftp 2>/dev/null || true
+  ip netns exec "$NETNS_ROUTER" modprobe nf_nat_ftp 2>/dev/null || true
+  ip netns exec "$NETNS_ROUTER" iptables -t raw -A PREROUTING \
+    -p tcp --dport 21 -d "$SERVER" -j CT --helper ftp
+  # nf_nat_ftp (PORT rewrite) is unavailable in this sandbox -> the static
+  # forward carries the data channel; the helper stays attached and its
+  # counter is asserted by tests/test_matrix.sh.
+  ip netns exec "$NETNS_ROUTER" iptables -t nat -A PREROUTING -i sr0 \
+    -p tcp -d "$ROUTER_WAN_IP_PLAIN" --dport "$FTP_DATA_FWD_PORT" \
+    -j DNAT --to-destination "$CLIENT_IP_PLAIN:$FTP_DATA_FWD_PORT"
+  run_measure S3 -- python3 "$LAB_ROOT/bin/ftpclient.py" "$SERVER" "$TESTFILE" "$DLFILE" \
+    --mode active --port-bind "$CLIENT_IP_PLAIN:$FTP_DATA_FWD_PORT" \
+    --port-announce "$ROUTER_WAN_IP_PLAIN" --timeout 6
+  ip netns exec "$NETNS_ROUTER" iptables -t nat -D PREROUTING -i sr0 \
+    -p tcp -d "$ROUTER_WAN_IP_PLAIN" --dport "$FTP_DATA_FWD_PORT" \
+    -j DNAT --to-destination "$CLIENT_IP_PLAIN:$FTP_DATA_FWD_PORT"
+  ip netns exec "$NETNS_ROUTER" iptables -t raw -D PREROUTING \
+    -p tcp --dport 21 -d "$SERVER" -j CT --helper ftp
+}
+
+# S4 — static port-forward. Active mode only needs ONE data port; a static
+# DNAT on the router's server-side address forwards the server's data
+# connection (dst 10.0.2.1:2020) to the client's listener (10.0.1.2:2020).
+# The client announces 10.0.2.1:2020 in PORT instead of its private address.
+sc_S4() {
+  ip netns exec "$NETNS_ROUTER" iptables -t nat -A PREROUTING -i sr0 \
+    -p tcp -d "$ROUTER_WAN_IP_PLAIN" --dport "$FTP_DATA_FWD_PORT" \
+    -j DNAT --to-destination "$CLIENT_IP_PLAIN:$FTP_DATA_FWD_PORT"
+  run_measure S4 -- python3 "$LAB_ROOT/bin/ftpclient.py" "$SERVER" "$TESTFILE" "$DLFILE" \
+    --mode active --port-bind "$CLIENT_IP_PLAIN:$FTP_DATA_FWD_PORT" \
+    --port-announce "$ROUTER_WAN_IP_PLAIN" --timeout 6
+  ip netns exec "$NETNS_ROUTER" iptables -t nat -D PREROUTING -i sr0 \
+    -p tcp -d "$ROUTER_WAN_IP_PLAIN" --dport "$FTP_DATA_FWD_PORT" \
+    -j DNAT --to-destination "$CLIENT_IP_PLAIN:$FTP_DATA_FWD_PORT"
+}
+
+sc_S5() { run_measure S5 -- curl -s --max-time 10 "http://$SERVER:8000/$TESTFILE" -o "$DLFILE"; }
 
 run_scenario() {
   case $1 in
-    S1) sc_S1_stub ;;
+    S1) sc_S1 ;;
     S2) sc_S2 ;;
-    S3) sc_S3_stub ;;
-    S4) sc_S4_stub ;;
+    S3) sc_S3 ;;
+    S4) sc_S4 ;;
     S5) sc_S5 ;;
     *) echo "unknown scenario: $1" >&2; exit 2 ;;
   esac

@@ -27,12 +27,18 @@ class LabFTP(FTP):
         sock = socket.socket(socket.AF_INET)
         if self.port_bind:
             sock.bind(self.port_bind)
-            bound_ip, bound_port = sock.getsockname()
         else:
             sock.bind(("", 0))
-            bound_ip, bound_port = "", sock.getsockname()[1]
         sock.listen(1)
-        ip = self.port_announce or bound_ip
+        sock.settimeout(self.timeout)   # bounded accept: dropped data SYN must fail fast
+        bound_ip, bound_port = sock.getsockname()
+        if self.port_announce:
+            ip = self.port_announce
+        elif bound_ip and bound_ip != "0.0.0.0":
+            ip = bound_ip
+        else:
+            # announce the address of the control connection's local end
+            ip = self.sock.getsockname()[0]
         self.sendport(ip, bound_port)
         return sock
 
