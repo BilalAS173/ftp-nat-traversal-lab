@@ -1,0 +1,6 @@
+table ip lab_nat {
+  chain postrouting {
+    type nat hook postrouting priority 100; policy accept;
+    oifname "r1-b" masquerade
+  }
+}
