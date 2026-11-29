@@ -1,0 +1,1 @@
+ipv4     2 tcp      6 59 CLOSE_WAIT src=10.0.1.2 dst=10.0.2.2 sport=34092 dport=21 src=10.0.2.2 dst=10.0.2.1 sport=21 dport=34092 [ASSURED] mark=0 zone=0 use=2
