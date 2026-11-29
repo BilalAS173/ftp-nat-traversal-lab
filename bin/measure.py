@@ -180,7 +180,9 @@ def build_command(scenario, size, destination):
 
 
 def last_error(result):
-    lines = [line.strip() for line in (result.stderr + "\n" + result.stdout).splitlines()
+    stderr = getattr(result, "stderr", None) or ""
+    stdout = getattr(result, "stdout", None) or getattr(result, "output", None) or ""
+    lines = [line.strip() for line in (stderr + "\n" + stdout).splitlines()
              if line.strip()]
     return lines[-1][:200].replace(",", ";") if lines else ""
 
