@@ -1,0 +1,7 @@
+scenario,condition,size,n,mean_transfer_s,mean_throughput_mbps,pass_rate
+ftp_active_forward,C1,1M,1,0.484,2.065,1.000
+ftp_active_helper,C1,1M,1,0.464,2.155,1.000
+ftp_active_off,C1,1M,1,10.235,0.098,0.000
+ftp_passive,C1,1M,1,0.235,4.261,1.000
+ftp_passive_upload,C1,1M,1,0.565,1.771,1.000
+http_baseline,C1,1M,1,0.139,7.206,1.000

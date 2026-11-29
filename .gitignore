@@ -218,3 +218,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Lab-generated measurement artifacts
+ftproot/file_*.bin
+ftproot/up_*.bin
+pcaps/measure/

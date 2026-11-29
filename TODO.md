@@ -20,7 +20,7 @@ One canonical Python FTP client lives in `bin/ftp_client.py`; `bin/ftpclient.py`
   - Test passive mode with and without the passive-range rule. Expected: works with the range forwarded, fails without it. Save the DNAT rules file, the two captures, and reproduction commands.
   - Keep the existing client-behind-NAT active-failure scenario as a control. Completion check: helper-off fails, helper-on succeeds with rewritten PORT, forwarded passive succeeds, unforwarded passive fails, counters and conntrack entries recorded.
 
-- [ ] (3) Write and test the measurement script; run 100 MB experiments overnight; build mean and standard deviation tables
+- [ ] (3) Write and test the measurement script; run 100 MB experiments overnight; build mean and standard deviation tables — script and smoke test green, full 162-run job started 2026-11-29 (PID in `results/overnight.pid`); mark complete after job ends and final tables are rebuilt
   - Step 9 exact matrix: 6 scenarios x 3 conditions x 3 sizes x 3 runs = 162 runs. Use `measure.py` (Python) and write every run to `results.csv`.
   - Conditions C1/C2/C3 come from step 8: `run_condition.sh C1|C2|C3`, using `tc qdisc change`, tcpdump on r1-a and r1-b, and `conntrack -L` before, during, and after a transfer.
   - For each run record success/failure, setup time, transfer time, throughput, TCP connection count from the pcapng with `tshark`, and conntrack entries. Verify checksums and keep raw rows appendable/resumable.
