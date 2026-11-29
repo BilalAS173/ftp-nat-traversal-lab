@@ -94,6 +94,13 @@ scenario,profile,pass,duration_ms,bytes,retransmits,md5_ok,error
 Add `--pcap` to record the router's traffic to `pcaps/<scenario>.pcap`; add
 `--repeat N` to run each scenario N times.
 
+## Full experiment matrix
+
+`bin/measure.py` runs the step-9 matrix (6 scenarios x 3 conditions x 3 file
+sizes x 3 repeats) and builds mean/sample-standard-deviation tables from a
+raw CSV. See `docs/measurement.md` for reproduction commands and column
+definitions.
+
 ## Files
 
 ```
@@ -101,11 +108,15 @@ bin/lib.sh        shared constants/helpers (topology, cleanup, dep check)
 bin/setup.sh      build namespaces/veths, start FTP + HTTP services
 bin/teardown.sh   destroy namespaces, stop services
 bin/run.sh        scenario driver + measurement + CSV
+bin/measure.py    full experiment matrix + raw CSV + aggregate tables
 bin/impair.sh     tc netem/tbf apply/clear
 bin/ftpserver.py  stdlib RFC959-subset FTP server (PASV/Port/EPRT, RETR/STOR)
 bin/ftpclient.py  stdlib ftplib-based client (active/passive, PORT binding)
+bin/ftp_client.py canonical raw-socket client (PASV/Port, checksum)
 tests/            per-component tests, all runnable via tests/rootless.sh
 docs/report.md    methodology, measured results, pcap analysis, conclusions
+docs/measurement.md  step-9 matrix, columns, summary rebuild commands
+docs/workflow.md  one-feature-per-branch workflow and cleanup rules
 docs/specs/       design spec
 ```
 

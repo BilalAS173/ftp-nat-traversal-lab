@@ -1,0 +1,7 @@
+timestamp,scenario,condition,size,run,pass,setup_s,transfer_s,throughput_mbps,bytes,md5_ok,error,tcp_syns,conntrack_entries
+2026-11-29T11:28:14+00:00,http_baseline,C1,1M,1,yes,1.350,0.139,7.206,1048576,yes,,2,2
+2026-11-29T11:28:17+00:00,ftp_passive,C1,1M,1,yes,0.898,0.235,4.261,1048576,yes,,4,3
+2026-11-29T11:28:29+00:00,ftp_active_off,C1,1M,1,no,0.860,10.235,0.098,1048576,no,TimeoutError: timed out,9,2
+2026-11-29T11:28:32+00:00,ftp_active_helper,C1,1M,1,yes,1.118,0.464,2.155,1048576,yes,,4,3
+2026-11-29T11:28:35+00:00,ftp_active_forward,C1,1M,1,yes,0.823,0.484,2.065,1048576,yes,,4,3
+2026-11-29T11:28:37+00:00,ftp_passive_upload,C1,1M,1,yes,0.716,0.565,1.771,1048576,yes,,4,3

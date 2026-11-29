@@ -18,13 +18,16 @@ ACTIVE_SRC_PORT = 20
 
 
 class ControlSession(threading.Thread):
-    def __init__(self, conn, addr, root, host):
+    def __init__(self, conn, addr, root, host, pasv_min=None, pasv_max=None, pasv_address=None):
         super().__init__(daemon=True)
         self.conn, self.addr, self.root, self.host = conn, addr, root, host
+        self.pasv_min = PASV_MIN if pasv_min is None else pasv_min
+        self.pasv_max = PASV_MAX if pasv_max is None else pasv_max
+        self.pasv_address = host if pasv_address is None else pasv_address
         self.binmode = False
         self.data = None          # (family, listener|target) for next transfer
         self.pasv_lock = threading.Lock()
-        self.next_pasv = PASV_MIN
+        self.next_pasv = self.pasv_min
 
     def send(self, line):
         self.conn.sendall((line + "\r\n").encode())
@@ -37,7 +40,7 @@ class ControlSession(threading.Thread):
     def pasv_port(self):
         with self.pasv_lock:
             port = self.next_pasv
-            self.next_pasv = PASV_MIN + (self.next_pasv - PASV_MIN + 1) % (PASV_MAX - PASV_MIN + 1)
+            self.next_pasv = self.pasv_min + (self.next_pasv - self.pasv_min + 1) % (self.pasv_max - self.pasv_min + 1)
         return port
 
     def open_passive(self):
@@ -47,7 +50,7 @@ class ControlSession(threading.Thread):
         lst.bind((self.host, port))
         lst.listen(1)
         self.data = ("listen", lst, port)
-        ip = self.host.split(".")
+        ip = self.pasv_address.split(".")
         self.send(f"227 Entering Passive Mode ({ip[0]},{ip[1]},{ip[2]},{ip[3]},{port // 256},{port % 256})")
 
     def open_epsv(self, arg):
@@ -206,6 +209,10 @@ def main():
     ap.add_argument("--host", default="10.0.2.2")
     ap.add_argument("--port", type=int, default=21)
     ap.add_argument("--root", default=".")
+    ap.add_argument("--pasv-min", type=int, default=PASV_MIN)
+    ap.add_argument("--pasv-max", type=int, default=PASV_MAX)
+    ap.add_argument("--pasv-address", default=None,
+                    help="Address advertised in PASV replies; defaults to --host")
     args = ap.parse_args()
 
     srv = socket.socket(socket.AF_INET)
@@ -215,7 +222,8 @@ def main():
     print(f"ftp-server: listening {args.host}:{args.port} root={args.root}", flush=True)
     while True:
         conn, addr = srv.accept()
-        ControlSession(conn, addr, args.root, args.host).start()
+        ControlSession(conn, addr, args.root, args.host,
+                       args.pasv_min, args.pasv_max, args.pasv_address).start()
 
 
 if __name__ == "__main__":

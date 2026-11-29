@@ -1,0 +1,2 @@
+scenario,condition,size,n,mean_transfer_s,mean_throughput_mbps,pass_rate
+ftp_passive,C3,100M,1,47.135,2.122,1.000
