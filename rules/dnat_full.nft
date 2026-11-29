@@ -1,0 +1,7 @@
+table ip lab_dnat {
+  chain prerouting {
+    type nat hook prerouting priority -100; policy accept;
+    iifname "r1-b" tcp dport 21 counter dnat to 192.168.1.10:21
+    iifname "r1-b" tcp dport 50000-50010 counter dnat to 192.168.1.10
+  }
+}
