@@ -22,9 +22,9 @@ One canonical Python FTP client lives in `bin/ftp_client.py`; `bin/ftpclient.py`
   - Test passive mode with and without the passive-range rule. Expected: works with the range forwarded, fails without it. Save the DNAT rules file, the two captures, and reproduction commands.
   - Keep the existing client-behind-NAT active-failure scenario as a control. Completion check: helper-off fails, helper-on succeeds with rewritten PORT, forwarded passive succeeds, unforwarded passive fails, counters and conntrack entries recorded.
 
-- [ ] (3) Write and test the measurement script; run 100 MB experiments overnight; build mean and standard deviation tables — script and smoke test green, full 162-run job started 2026-11-29 (PID in `results/overnight.pid`); mark complete after job ends and final tables are rebuilt
+- [x] (3) Write and test the measurement script; run 100 MB experiments overnight; build mean and standard deviation tables — completed 2026-11-29 with 162 raw rows, 54 cells, and rebuilt summary tables
   - Step 9 exact matrix: 6 scenarios x 3 conditions x 3 sizes x 3 runs = 162 runs. Use `measure.py` (Python) and write every run to `results.csv`.
   - Conditions C1/C2/C3 come from step 8: `run_condition.sh C1|C2|C3`, using `tc qdisc change`, tcpdump on r1-a and r1-b, and `conntrack -L` before, during, and after a transfer.
   - For each run record success/failure, setup time, transfer time, throughput, TCP connection count from the pcapng with `tshark`, and conntrack entries. Verify checksums and keep raw rows appendable/resumable.
   - First run one 100 MB transfer at C3 to measure real duration, then launch the full set with the 100 MB runs overnight. Disable pcap retention where it would exhaust disk, but keep enough pcapng for the required connection counts.
-  - Compute mean and sample standard deviation per cell over the 3 runs. Write `results/summary.csv`, `docs/results_tables.md`, and the per-cell standard-deviation tables. Completion check: 162 raw rows, mean and std tables match raw data, report explains outcomes.
+  - Compute mean and sample standard deviation per cell over the 3 runs. Write `results/mean.csv`, `results/std.csv`, and `docs/results_tables.md`. Completion check: 162 raw rows, 162 unique keys, 54 cells, mean and std tables match raw data, full suite green, report explains outcomes.
