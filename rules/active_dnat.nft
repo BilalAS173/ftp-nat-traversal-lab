@@ -1,0 +1,6 @@
+table ip active_dnat {
+  chain prerouting {
+    type nat hook prerouting priority -100; policy accept;
+    iifname "sr0" tcp dport 2020 counter dnat to 10.0.1.2:2020
+  }
+}

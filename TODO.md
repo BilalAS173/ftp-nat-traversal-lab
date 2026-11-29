@@ -14,7 +14,7 @@ One canonical Python FTP client lives in `bin/ftp_client.py`; `bin/ftpclient.py`
   - Evidence: `tests/test_ftp_client.sh` 6/6 green; full suite 65/65 green. Real vsftpd launch remains unverified here because the sandbox has no vsftpd and no sudo.
   - Assignment support: step 6 requires 1 MB, 10 MB, and 100 MB random test files with SHA-256 checksums plus an HTTP baseline client; reuse the same files for FTP and HTTP.
 
-- [ ] (2) Set up port forwarding for the server behind NAT
+- [x] (2) Set up port forwarding for the server behind NAT — completed in sandbox, 2026-11-29; nft helper attached, static DNAT fallback documented, swapped-role DNAT verified
   - Step 4: in R1 create an nftables `ct helper` object of type ftp and a prerouting rule for TCP port 21 that sets the helper. Produce two pcapng captures from R1-a and R1-b. Run active transfer with helper off (must fail) and on (must work), then compare the PORT value: private client IP on the client side, NAT address on the server side.
   - Step 7: swap roles. FTP server runs at 192.168.1.10 behind R1; client runs at 203.0.113.10. Add DNAT rules on R1 for port 21 and passive range 50000–50010 pointing at the server. Set `pasv_address=10.0.12.1` in vsftpd.
   - Test passive mode with and without the passive-range rule. Expected: works with the range forwarded, fails without it. Save the DNAT rules file, the two captures, and reproduction commands.

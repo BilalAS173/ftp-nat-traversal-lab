@@ -1,0 +1,2 @@
+ipv4     2 tcp      6 119 TIME_WAIT src=203.0.113.10 dst=10.0.12.1 sport=39612 dport=21 src=192.168.1.10 dst=203.0.113.10 sport=21 dport=39612 [ASSURED] mark=0 zone=0 use=2
+ipv4     2 tcp      6 119 TIME_WAIT src=203.0.113.10 dst=10.0.12.1 sport=53458 dport=50000 src=192.168.1.10 dst=203.0.113.10 sport=50000 dport=53458 [ASSURED] mark=0 zone=0 use=2
