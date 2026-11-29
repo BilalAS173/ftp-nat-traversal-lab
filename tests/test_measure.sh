@@ -20,4 +20,15 @@ grep -q 'ftp_passive,C1,1M,2,0.707,0.707,1.000' "$D/std.csv" \
   && ok "sample stdev row" || bad "sample stdev row"
 grep -q '| ftp_passive | C1 | 1M | 2 |' "$D/table.md" \
   && ok "markdown table row" || bad "markdown table row"
+python3 - <<'PY' && ok "last_error handles None streams" || bad "last_error handles None streams"
+import importlib.util
+import subprocess
+from pathlib import Path
+path = Path("bin/measure.py").resolve()
+spec = importlib.util.spec_from_file_location("measure_mod", path)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+exc = subprocess.TimeoutExpired(["cmd"], 1, output=None, stderr=None)
+assert module.last_error(exc) == ""
+PY
 echo "----"; echo "pass=$PASS fail=$FAIL"; [[ $FAIL -eq 0 ]]
