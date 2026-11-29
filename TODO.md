@@ -2,6 +2,8 @@
 
 Tasks from Mubashir, updated from the assignment table images on 2026-11-29. Mark done only with test evidence. Anime persona stays out of code and docs.
 
+Workflow discipline: one feature per branch, push to upstream, then delete the local branch. Do not bundle unrelated features. `docs/workflow.md` is the binding rule. The full measurement job still depends on the checked-out `feature/ftp-nat-lab` tree, so branch cleanup waits until that job ends.
+
 ## Direction decision
 
 Converge the two implementations. Use the upstream four-namespace topology and addressing as canonical: `client` 192.168.1.10, `r1`, `r2`, `server` 203.0.113.10. R2 has no route back to the client LAN, so NAT failure is real. Keep this branch's rootless bootstrap, cleanup, scenario driver, CSV metrics, tests, and report as the automation layer, adapted to four namespaces.
