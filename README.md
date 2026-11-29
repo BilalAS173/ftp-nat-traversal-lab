@@ -116,6 +116,7 @@ bin/ftp_client.py canonical raw-socket client (PASV/Port, checksum)
 tests/            per-component tests, all runnable via tests/rootless.sh
 docs/report.md    methodology, measured results, pcap analysis, conclusions
 docs/measurement.md  step-9 matrix, columns, summary rebuild commands
+docs/workflow.md  one-feature-per-branch workflow and cleanup rules
 docs/specs/       design spec
 ```
 
