@@ -1,0 +1,7 @@
+scenario,condition,size,n,std_transfer_s,std_throughput_mbps,pass_rate
+ftp_active_forward,C1,1M,1,0.000,0.000,1.000
+ftp_active_helper,C1,1M,1,0.000,0.000,1.000
+ftp_active_off,C1,1M,1,0.000,0.000,0.000
+ftp_passive,C1,1M,1,0.000,0.000,1.000
+ftp_passive_upload,C1,1M,1,0.000,0.000,1.000
+http_baseline,C1,1M,1,0.000,0.000,1.000

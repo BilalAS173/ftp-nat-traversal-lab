@@ -1,0 +1,2 @@
+timestamp,scenario,condition,size,run,pass,setup_s,transfer_s,throughput_mbps,bytes,md5_ok,error,tcp_syns,conntrack_entries
+2026-11-29T11:31:42+00:00,ftp_passive,C1,100M,1,yes,0.712,44.199,2.262,104857600,yes,,4,3

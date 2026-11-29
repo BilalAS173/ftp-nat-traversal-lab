@@ -1,0 +1,2 @@
+scenario,condition,size,n,std_transfer_s,std_throughput_mbps,pass_rate
+ftp_passive,C1,100M,1,0.000,0.000,1.000
