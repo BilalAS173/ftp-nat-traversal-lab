@@ -44,4 +44,9 @@ out=$(env PATH=/nonexistent /usr/bin/bash bin/run.sh --scenario S5 2>&1); rc=$?
 [[ $rc -eq 1 && $out == *"missing required binaries"* && $out != *"command not found"* ]] \
   && ok "stripped PATH: one combined error" || bad "stripped PATH: one combined error (rc=$rc out=$out)"
 
+# T8: server backend interface — vsftpd config present, explicit python backend works
+[[ -f vsftpd.conf ]] && ok "vsftpd.conf present" || bad "vsftpd.conf present"
+[[ $(FTP_BACKEND=python select_ftp_backend) == python ]] \
+  && ok "select_ftp_backend python" || bad "select_ftp_backend python"
+
 echo "----"; echo "pass=$PASS fail=$FAIL"; [[ $FAIL -eq 0 ]]

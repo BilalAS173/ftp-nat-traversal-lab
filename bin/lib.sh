@@ -62,6 +62,37 @@ check_deps() {
   fi
 }
 
+# ---- FTP server backend -------------------------------------------------------
+# FTP_BACKEND=auto|python|vsftpd. vsftpd is optional; the stdlib server is the
+# rootless fallback. Prints the selected backend name.
+select_ftp_backend() {
+  local mode=${FTP_BACKEND:-auto}
+  case $mode in
+    python)
+      echo python
+      ;;
+    vsftpd)
+      if command -v vsftpd >/dev/null 2>&1 && [[ -f "$LAB_ROOT/vsftpd.conf" ]]; then
+        echo vsftpd
+      else
+        echo "ERROR: FTP_BACKEND=vsftpd needs vsftpd and vsftpd.conf" >&2
+        return 1
+      fi
+      ;;
+    auto)
+      if command -v vsftpd >/dev/null 2>&1 && [[ -f "$LAB_ROOT/vsftpd.conf" ]]; then
+        echo vsftpd
+      else
+        echo python
+      fi
+      ;;
+    *)
+      echo "ERROR: FTP_BACKEND must be auto, python, or vsftpd" >&2
+      return 1
+      ;;
+  esac
+}
+
 ensure_dirs() {
   mkdir -p "$RESULTS_DIR" "$PCAPS_DIR" "$FTP_ROOT"
 }
