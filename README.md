@@ -13,7 +13,7 @@ The project builds a routed Linux network in namespaces and runs FTP and HTTP tr
 - Routing and NAT through two routers (F1, F2)
 - Delay, loss, and a 20 Mbit/s bandwidth cap with `tc netem` and `tc tbf` (F3)
 - A custom Python FTP client supporting active and passive modes (F4)
-- A custom Python FTP server (F5)
+- A Python FTP server (F5)
 - An HTTP/1.1 baseline serving the same files (F6)
 - Conntrack FTP helper on/off tests and a static DNAT workaround (F7)
 - A server behind NAT, using DNAT for the control port and passive range (F8)
@@ -25,19 +25,20 @@ The full method, results, and limitations are in the technical report under `doc
 
 ```
 .
-├── setup/            topology and NAT setup scripts
-├── bin/
-│   ├── ftp_client.py   raw-socket FTP client (active and passive)
-│   ├── ftpserver.py    Python FTP server used for the reported results
-│   └── measure.py      automated measurement runner
-├── pcaps/            packet traces for DNAT and helper tests
-├── captures/         impairment-condition captures
-├── results/          raw results.csv and statistical summaries
-├── docs/             technical report, annotated screenshots, notes
-├── http_client.py    HTTP baseline client with SHA-256 verification
-├── checksums.txt     SHA-256 of the test files used for the HTTP run
-├── vsftpd.conf       vsftpd settings used for passive-mode bring-up
-├── TODO.md           measurement summary
+├── setup/              topology and NAT setup scripts
+├── bin/                measurement and server scripts (measure.py, ftpserver.py)
+├── ftp_client.py       raw-socket FTP client (active and passive)
+├── http_client.py      HTTP baseline client with SHA-256 verification
+├── vsftpd.conf         vsftpd settings used for passive-mode bring-up
+├── checksums.txt       SHA-256 of the test files used for the HTTP run
+├── ftproot/            files served by the Python FTP server
+├── pcaps/              packet traces for DNAT and helper tests
+├── results/            raw results.csv and statistical summaries
+├── rules/              nftables rules (including R1 NAT for the swapped topology)
+├── tests/              test scripts
+├── docs/               technical report, annotated Wireshark screenshots
+├── Project_Proposal_v2.pdf
+├── TODO.md             measurement summary
 ├── LICENSE
 └── README.md
 ```
@@ -104,7 +105,7 @@ Start the Python FTP server in the server namespace:
 sudo ip netns exec server python3 bin/ftpserver.py --help
 ```
 
-Run it with the options shown by `--help`. The verified tests served files from `/tmp/ftproot`.
+Run it with the options shown by `--help`. The verified tests served files from `ftproot/`.
 
 The `vsftpd.conf` in this repository was used for the passive-mode bring-up with vsftpd. vsftpd reads `/etc/vsftpd.conf` and rejects a config file not owned by root:
 
@@ -120,9 +121,9 @@ sudo ip netns exec server vsftpd /etc/vsftpd.conf
 Run from the client namespace against the server address:
 
 ```
-sudo ip netns exec client python3 bin/ftp_client.py 203.0.113.10 --user ftptest --password YOUR_PASSWORD ls
-sudo ip netns exec client python3 bin/ftp_client.py 203.0.113.10 --user ftptest --password YOUR_PASSWORD put f10 f10
-sudo ip netns exec client python3 bin/ftp_client.py 203.0.113.10 --user ftptest --password YOUR_PASSWORD get f10 downloaded_f10
+sudo ip netns exec client python3 ftp_client.py 203.0.113.10 --user ftptest --password YOUR_PASSWORD ls
+sudo ip netns exec client python3 ftp_client.py 203.0.113.10 --user ftptest --password YOUR_PASSWORD put f10 f10
+sudo ip netns exec client python3 ftp_client.py 203.0.113.10 --user ftptest --password YOUR_PASSWORD get f10 downloaded_f10
 sha256sum f10 downloaded_f10
 ```
 
@@ -216,4 +217,4 @@ AI tools (Claude) were used to help plan the proposal and to organise and draft 
 
 ## License
 
-MIT.
+MIT. See [LICENSE](LICENSE).
