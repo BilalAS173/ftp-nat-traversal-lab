@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minimal FTP client over raw TCP sockets (RFC 959). Passive mode only."""
+"""Minimal FTP client over raw TCP sockets (RFC 959). Passive mode by default, active with --active."""
 
 import argparse
 import socket
@@ -10,8 +10,9 @@ class FTPError(Exception):
 
 
 class FTPClient:
-    def __init__(self, host, port=21, timeout=10):
+    def __init__(self, host, port=21, timeout=10, active=False):
         self.timeout = timeout
+        self.active = active
         self.sock = socket.create_connection((host, port), timeout=timeout)
         self.reader = self.sock.makefile("rb")
         code, text = self._read_reply()
@@ -58,7 +59,32 @@ class FTPClient:
         port = p1 * 256 + p2
         return socket.create_connection((ip, port), timeout=self.timeout)
 
+    # ---- active data connection ----
+
+    def _open_active(self):
+        """Listen on a local port and send it to the server with PORT. Returns the listener."""
+        local_ip = self.sock.getsockname()[0]
+        listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        listener.bind((local_ip, 0))
+        listener.listen(1)
+        listener.settimeout(self.timeout)
+        port = listener.getsockname()[1]
+        octets = ",".join(local_ip.split("."))
+        self.command(f"PORT {octets},{port >> 8},{port & 0xFF}", 200)
+        return listener
+
+    # ---- shared transfer logic ----
+
     def _start_transfer(self, cmd):
+        if self.active:
+            listener = self._open_active()
+            try:
+                self.command(cmd, 125, 150)
+                data, _ = listener.accept()
+            finally:
+                listener.close()
+            return data
+
         data = self._open_passive()
         try:
             self.command(cmd, 125, 150)
@@ -116,6 +142,7 @@ def main():
     parser.add_argument("--port", type=int, default=21)
     parser.add_argument("--user", required=True)
     parser.add_argument("--password", required=True)
+    parser.add_argument("--active", action="store_true", help="use PORT instead of PASV")
     sub = parser.add_subparsers(dest="action", required=True)
 
     sub.add_parser("ls")
@@ -128,7 +155,7 @@ def main():
 
     args = parser.parse_args()
 
-    ftp = FTPClient(args.host, args.port)
+    ftp = FTPClient(args.host, args.port, active=args.active)
     try:
         ftp.login(args.user, args.password)
         if args.action == "ls":
