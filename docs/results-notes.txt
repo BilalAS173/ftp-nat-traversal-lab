@@ -1,0 +1,50 @@
+=== Passive mode (client namespace -> server 203.0.113.10) ===
+PING 203.0.113.10 (203.0.113.10) 56(84) bytes of data.
+64 bytes from 203.0.113.10: icmp_seq=1 ttl=62 time=51.9 ms
+64 bytes from 203.0.113.10: icmp_seq=2 ttl=62 time=52.1 ms
+64 bytes from 203.0.113.10: icmp_seq=3 ttl=62 time=51.1 ms
+
+--- 203.0.113.10 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2007ms
+rtt min/avg/max/mdev = 51.107/51.689/52.096/0.422 ms
+Traceback (most recent call last):
+  File "/home/bilal_as/ftp-test/ftp_client.py", line 172, in <module>
+    main()
+  File "/home/bilal_as/ftp-test/ftp_client.py", line 160, in main
+    ftp.login(args.user, args.password)
+  File "/home/bilal_as/ftp-test/ftp_client.py", line 106, in login
+    self.command(f"PASS {password}", 230)
+  File "/home/bilal_as/ftp-test/ftp_client.py", line 47, in command
+    raise FTPError(f"{cmd.split()[0]} failed: {text}")
+FTPError: PASS failed: 530 Login incorrect.
+Traceback (most recent call last):
+  File "/home/bilal_as/ftp-test/ftp_client.py", line 172, in <module>
+    main()
+  File "/home/bilal_as/ftp-test/ftp_client.py", line 160, in main
+    ftp.login(args.user, args.password)
+  File "/home/bilal_as/ftp-test/ftp_client.py", line 106, in login
+    self.command(f"PASS {password}", 230)
+  File "/home/bilal_as/ftp-test/ftp_client.py", line 47, in command
+    raise FTPError(f"{cmd.split()[0]} failed: {text}")
+FTPError: PASS failed: 530 Login incorrect.
+Traceback (most recent call last):
+  File "/home/bilal_as/ftp-test/ftp_client.py", line 172, in <module>
+    main()
+  File "/home/bilal_as/ftp-test/ftp_client.py", line 160, in main
+    ftp.login(args.user, args.password)
+  File "/home/bilal_as/ftp-test/ftp_client.py", line 106, in login
+    self.command(f"PASS {password}", 230)
+  File "/home/bilal_as/ftp-test/ftp_client.py", line 47, in command
+    raise FTPError(f"{cmd.split()[0]} failed: {text}")
+FTPError: PASS failed: 530 Login incorrect.
+1ecd5ed6faa2b4af95cfa7203e85b84ea1f1c7055267089b7ed81249c9dc8bf9  f10
+1ecd5ed6faa2b4af95cfa7203e85b84ea1f1c7055267089b7ed81249c9dc8bf9  downloaded_f10
+
+=== Active mode (--active) ===
+Default check on:
+500 Illegal PORT command
+Cause: server sees the control connection from R1 (10.0.12.1), not 192.168.1.10
+
+Check relaxed (port_promiscuous=YES):
+425 Failed to establish connection
+Cause: server tried to connect back to 192.168.1.10 through NAT and could not reach it
